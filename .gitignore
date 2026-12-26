@@ -39,8 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-data/
-freelance.db
+data/*
+!data/freelance.db
 *.db
+*.db-wal
+*.db-shm
+!data/freelance.db
 
 !.env.example
