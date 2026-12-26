@@ -42,10 +42,12 @@ npm run build && npm run start  # production
 
 ## Data
 
-DB ditulis oleh pipeline lama (`C:\Users\User5\Projects\freelance-radar\`: `scrape.py` + `ai_explain.py`), cron 07:00 WIB. Aplikasi ini hanya membaca `jobs`, `runs`, `kv`.
+DB ditulis pipeline lokal (`C:\Users\User5\Projects\freelance-radar\`: `scrape.py`), cron 07:00 WIB. Aplikasi ini hanya membaca `jobs`, `runs`, `kv`.
+
+Analisis AI bersifat **on-demand**: halaman detail lowongan punya tombol "Generate analisis AI" yang memanggil `GET /api/ai/<id>` (serverless → 9Router `combos-harbor-deepseek`, env `NINEROUTER_KEY`). Analisis lama yang tersimpan di DB (`ai_json`) tetap ditampilkan langsung.
 
 ## Deploy
 
-`Dockerfile` (multi-stage, standalone) + volume `/data` berisi `freelance.db`.
-Di Dokploy: app Node → mount volume `freelance-data:/data`, env `FREELANCE_DB=/data/freelance.db`, `PORT=3000`, domain `freelance.novryanda.cv`.
-Sync DB dari laptop: jalankan pipeline → `scp freelance.db` → `docker cp` ke container/volume.
+Produksi: [Vercel](https://vercel.com) project `freelance-radar` (repo `novryanda/freelance-radar`, branch `main`, auto-deploy tiap push), domain **https://freelance.novryanda.cv**.
+
+Data: snapshot `data/freelance.db` di-bundle ke repo (`outputFileTracingIncludes`), diperbarui pipeline harian `sync_vercel.py` (backup SQLite → commit → push). `Dockerfile` standalone tetap ada untuk self-host opsional (env `FREELANCE_DB`).
