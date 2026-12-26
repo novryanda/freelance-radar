@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Freelance Radar — radar lowongan freelance & remote",
-  description: "Kumpulan lowongan teknologi freelance & remote dari 7 sumber, dianalisis AI. Diperbarui otomatis setiap hari.",
+  description: "Kumpulan lowongan teknologi freelance & remote dari 9 sumber (termasuk Glints & Projects.co.id), dianalisis AI. Diperbarui otomatis setiap hari.",
 };
 
 function refreshedAgo(iso: string | null): string {
@@ -63,7 +63,7 @@ export default function RootLayout({ children, modal }: Readonly<{ children: Rea
             textAlign: "center",
           }}
         >
-          Freelance Radar — data di-scrape harian dari Freelancer, RemoteOK, Remotive, Jobicy, Himalayas, WeWorkRemotely &amp; Arbeitnow.
+          Freelance Radar — data di-scrape harian dari Freelancer, RemoteOK, Remotive, Jobicy, Himalayas, WeWorkRemotely, Arbeitnow, Glints &amp; Projects.co.id.
           <br />
           Setiap lowongan dianalisis AI (ringkasan, skill, kecocokan, tips melamar). Dibangun dengan Next.js + SQLite.
         </footer>

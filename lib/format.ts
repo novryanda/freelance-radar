@@ -3,7 +3,10 @@ import type { Job } from "./types";
 const nf = (n: number) => Math.round(n).toLocaleString("id-ID");
 
 export function moneyPrefix(c: string | null): string {
-  return (c ?? "USD") === "USD" ? "$" : `${c} `;
+  const cur = c ?? "USD";
+  if (cur === "USD") return "$";
+  if (cur === "IDR") return "Rp ";
+  return `${cur} `;
 }
 
 /** Ringkas: "$23–24" / "INR 37.500–75.000" / null bila tanpa budget. */

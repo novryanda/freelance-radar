@@ -18,6 +18,8 @@ export const SRC_LABEL: Record<string, string> = {
   himalayas: "Himalayas",
   wwr: "WeWorkRemotely",
   arbeitnow: "Arbeitnow",
+  glints: "Glints",
+  projectscoid: "Projects.co.id",
 };
 
 export const SORTS: Record<string, string> = {

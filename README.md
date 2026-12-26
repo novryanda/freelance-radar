@@ -1,6 +1,6 @@
 # Freelance Radar — Next.js
 
-Radar lowongan freelance & remote (tech) dari 7 sumber, dianalisis AI.
+Radar lowongan freelance & remote (tech) dari 9 sumber (termasuk Glints & Projects.co.id untuk Indonesia), dianalisis AI.
 Rewrite Next.js dari dashboard statis v4 — data tetap dari pipeline Python (`scrape.py` → SQLite), aplikasi ini **read-only** terhadap database.
 
 ## Stack

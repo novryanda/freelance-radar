@@ -46,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           <h1>
             Radar <em>lowongan</em> freelance &amp; remote
           </h1>
-          <p>Di-scrape otomatis dari 7 sumber, tiap lowongan dianalisis AI — skill yang dicari, kecocokan, dan tips melamar.</p>
+          <p>Di-scrape otomatis dari {meta.sources.length} sumber, tiap lowongan dianalisis AI — skill yang dicari, kecocokan, dan tips melamar.</p>
           <Suspense>
             <SearchBox />
           </Suspense>
