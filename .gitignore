@@ -47,3 +47,6 @@ data/*
 !data/freelance.db
 
 !.env.example
+
+.vercel
+.env*

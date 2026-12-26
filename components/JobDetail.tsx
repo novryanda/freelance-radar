@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { CATS, SRC_LABEL } from "@/lib/cats";
 import { ageLabel, avgMoney, cleanAvgFor, compLabel, isNew, moneyShort } from "@/lib/format";
 import type { Job } from "@/lib/types";
+import AiBox from "./AiBox";
 import CopyButton from "./CopyButton";
 import ReadMore from "./ReadMore";
 
@@ -50,34 +51,7 @@ export default function JobDetail({ job, slotClose }: { job: Job; slotClose?: Re
             <ReadMore desc={desc} />
           </div>
 
-          {job.ai && (
-            <div className="aiBox">
-              <div className="aiHead">✦ Analisis AI</div>
-              <p>{job.ai.ringkasan}</p>
-              {job.ai.skill && job.ai.skill.length > 0 && (
-                <>
-                  <h4>Skill yang dicari</h4>
-                  <div className="skl">
-                    {job.ai.skill.map((s) => (
-                      <span key={s}>{s}</span>
-                    ))}
-                  </div>
-                </>
-              )}
-              {job.ai.cocok && (
-                <>
-                  <h4>Cocok untuk</h4>
-                  <p>{job.ai.cocok}</p>
-                </>
-              )}
-              {job.ai.tips && (
-                <>
-                  <h4>Tips melamar</h4>
-                  <p>{job.ai.tips}</p>
-                </>
-              )}
-            </div>
-          )}
+          <AiBox jobId={job.id} initial={job.ai} />
 
           {job.tags.length > 0 && (
             <div className="sec">
