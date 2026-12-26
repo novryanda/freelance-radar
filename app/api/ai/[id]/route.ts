@@ -7,6 +7,47 @@ export const maxDuration = 60;
 
 const BASE = process.env.FR_AI_BASE || "https://9router.ntchost.net/v1/chat/completions";
 const MODEL = process.env.FR_AI_MODEL || "combos-harbor-deepseek";
+const STORE = process.env.FR_STORE_BASE || "";
+const STORE_KEY = process.env.FR_STORE_KEY || "";
+
+/** Baca hasil AI yang sudah disimpan di fr-ai-store (VPS). Null kalau belum ada / gagal. */
+async function storeGet(id: string): Promise<AiExplain | null> {
+  if (!STORE) return null;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 6000);
+    const r = await fetch(`${STORE}/ai?id=${encodeURIComponent(id)}`, {
+      headers: { "x-fr-key": STORE_KEY },
+      signal: ctrl.signal,
+      cache: "no-store",
+    });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d?.ai ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Simpan hasil AI ke fr-ai-store. Best-effort (gagal tidak menggagalkan request). */
+async function storePut(id: string, ai: AiExplain): Promise<void> {
+  if (!STORE) return;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 6000);
+    await fetch(`${STORE}/ai`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-fr-key": STORE_KEY },
+      body: JSON.stringify({ id, ai }),
+      signal: ctrl.signal,
+      cache: "no-store",
+    });
+    clearTimeout(t);
+  } catch {
+    /* best-effort */
+  }
+}
 
 const PROMPT = `Kamu analis pasar kerja tech. Untuk satu lowongan ini, jawab HANYA JSON valid (tanpa markdown, tanpa teks lain):
 {"ringkasan": "2-3 kalimat bahasa Indonesia: inti pekerjaan, deliverable/hasil akhir, dan untuk siapa",
@@ -71,8 +112,14 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const job = getJob(decodeURIComponent(id));
   if (!job) return NextResponse.json({ error: "Lowongan tidak ditemukan" }, { status: 404 });
 
-  // Sudah punya analisis dari pipeline -> langsung sajikan, tanpa generate.
-  if (job.ai) return NextResponse.json({ ai: job.ai, cached: true });
+  // 1) Sudah punya analisis di DB snapshot -> langsung sajikan, tanpa generate.
+  if (job.ai) return NextResponse.json({ ai: job.ai, cached: true, source: "db" });
+
+  // 2) Ada di fr-ai-store (hasil generate pengunjung lain) -> pakai, hemat token.
+  const fromStore = await storeGet(id);
+  if (fromStore) {
+    return NextResponse.json({ ai: fromStore, cached: true, source: "store" });
+  }
 
   const key = process.env.NINEROUTER_KEY || process.env.HERMES_CUSTOM_9ROUTER_PROXY_API_KEY || "";
   if (!key) {
@@ -106,7 +153,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     if (!ai) {
       return NextResponse.json({ error: "Model AI tidak mengembalikan JSON valid" }, { status: 502 });
     }
-    return NextResponse.json({ ai, cached: false });
+    // 3) Simpan hasil -> pengunjung berikutnya tidak perlu generate lagi.
+    await storePut(id, ai);
+    return NextResponse.json({ ai, cached: false, source: "generate" });
   } catch (e) {
     return NextResponse.json(
       { error: `AI gagal: ${String(e).slice(0, 140)}` },
